@@ -157,7 +157,7 @@
             padding: 9px 13px;
             border: 1px solid rgba(245, 240, 230, .25);
             border-radius: 999px;
-            color: rgba(245, 240, 230, .72);
+            color: #f5f0e6;
             background: rgba(5, 7, 6, .46);
             backdrop-filter: blur(8px);
             font: 500 10px/1 'Space Mono', monospace;
@@ -352,28 +352,96 @@
             letter-spacing: 3px;
             font-weight: 500;
         }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: fixed;
+            left: -10000px;
+            top: 1rem;
+            z-index: 400;
+            padding: 0.75rem 1rem;
+            background: #f5f0e6;
+            color: #0a0a0a;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            text-decoration: none;
+        }
+
+        .skip-link:focus,
+        .skip-link:focus-visible {
+            left: 1rem;
+        }
+
+        :focus-visible {
+            outline: 2px solid #14b8a6;
+            outline-offset: 3px;
+        }
+
+        button.category-card {
+            width: 100%;
+            font: inherit;
+            color: inherit;
+            background-color: #111111;
+            cursor: pointer;
+        }
+
+        .muted-copy {
+            color: rgba(245, 240, 230, 0.68);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .forest-intro { display: none !important; }
+            .nav-link,
+            .product-card,
+            .category-card,
+            .modal,
+            .shop-item,
+            a, button {
+                transition: none !important;
+                animation: none !important;
+            }
+            .product-card:hover,
+            .category-card:hover,
+            .nav-link:hover {
+                transform: none;
+            }
+        }
     </style>
 </head>
 <body class="dark-bg text-[#f5f0e6] overflow-x-hidden">
-    <div id="forest-intro" class="forest-intro" aria-label="Helaphant opening animation">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="forest-intro" class="forest-intro" role="dialog" aria-modal="true" aria-labelledby="forest-intro-title">
         <canvas id="forest-intro-canvas" aria-hidden="true"></canvas>
         <div class="forest-intro-mark">
-            <img src="images/logo.png" alt="Helaphant">
-            <span>Waging war through art</span>
+            <img src="images/logo.png" alt="">
+            <span id="forest-intro-title">Waging war through art</span>
         </div>
         <button id="forest-intro-skip" class="forest-intro-skip" type="button">Skip intro</button>
     </div>
 
+    <header class="fixed top-0 left-0 right-0 z-50">
     <!-- Navigation -->
-    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 border-b border-white/10 transition-all duration-300">
+    <nav id="navbar" class="border-b border-white/10 transition-all duration-300" aria-label="Primary">
         <div class="max-w-7xl mx-auto px-8">
             <div class="flex items-center justify-between h-20">
                 <!-- Logo -->
-                <a href="#" class="flex items-center gap-x-3 group transition-opacity">
-                    <img src="images/logo.png" alt="Helaphant Logo" class="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-110">
+                <a href="#main-content" class="flex items-center gap-x-3 group transition-opacity">
+                    <img src="images/logo.png" alt="" class="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-110">
                     <div>
                         <div class="heading-grotesk text-2xl font-semibold tracking-[-0.04em]">WAR HELAPHANT</div>
-                        <div class="hel-text text-[#0f766e] -mt-1">EST. IN THE SHADOWS</div>
+                        <div class="hel-text text-[#14b8a6] -mt-1">EST. IN THE SHADOWS</div>
                     </div>
                 </a>
 
@@ -388,19 +456,19 @@
                 <!-- Right side actions -->
                 <div class="flex items-center gap-x-4">
                     <!-- Cart -->
-                    <button onclick="openCart()" 
+                    <button type="button" id="cart-trigger" onclick="openCart()" aria-controls="cart-drawer" aria-expanded="false" aria-label="Open cart"
                             class="flex items-center gap-x-2 px-4 py-2 rounded-full hover:bg-white/5 transition-colors relative group">
-                        <i class="fa-solid fa-shopping-bag text-lg"></i>
+                        <i class="fa-solid fa-shopping-bag text-lg" aria-hidden="true"></i>
                         <span class="hidden sm:inline text-sm font-medium">Cart</span>
-                        <div id="cart-count" 
+                        <div id="cart-count" aria-live="polite" aria-atomic="true"
                              class="absolute -top-1 -right-1 bg-[#0f766e] text-white text-[10px] font-mono w-5 h-5 rounded-full flex items-center justify-center">
                             0
                         </div>
                     </button>
 
                     <!-- Mobile menu button -->
-                    <button class="md:hidden p-2" onclick="toggleMobileMenu()">
-                        <i class="fa-solid fa-bars text-xl"></i>
+                    <button type="button" id="mobile-menu-trigger" class="md:hidden p-2" onclick="toggleMobileMenu()" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+                        <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -408,24 +476,27 @@
     </nav>
 
     <!-- Mobile Menu -->
-    <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-[#0a0a0a] z-[60] pt-20">
+    <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-[#0a0a0a] z-[60] pt-20" role="dialog" aria-modal="true" aria-label="Mobile menu">
         <div class="px-8 py-8 flex flex-col gap-y-6 text-lg font-medium">
+            <button type="button" onclick="toggleMobileMenu()" class="self-end text-3xl leading-none text-[#f5f0e6]/80" aria-label="Close menu">×</button>
             <a href="#shop" onclick="toggleMobileMenu()" class="py-2">Shop</a>
             <a href="#about" onclick="toggleMobileMenu()" class="py-2">The Story</a>
             <a href="#game" onclick="toggleMobileMenu()" class="py-2">The Game</a>
             <a href="#contact" onclick="toggleMobileMenu()" class="py-2">Contact</a>
             <div class="pt-6 border-t border-white/10">
-                <button onclick="toggleMobileMenu(); openCart();" 
+                <button type="button" onclick="toggleMobileMenu(); openCart();" 
                         class="w-full py-4 bg-white/5 rounded-2xl flex items-center justify-center gap-x-3">
-                    <i class="fa-solid fa-shopping-bag"></i>
+                    <i class="fa-solid fa-shopping-bag" aria-hidden="true"></i>
                     <span>View Cart</span>
                 </button>
             </div>
         </div>
     </div>
+    </header>
 
+    <main id="main-content">
     <!-- Hero -->
-    <header class="pt-20 relative min-h-[100dvh] flex items-center border-b border-white/10">
+    <section class="pt-20 relative min-h-[100dvh] flex items-center border-b border-white/10" aria-labelledby="hero-heading">
         <div class="absolute inset-0 subtle-grid"></div>
         
         <div class="max-w-5xl mx-auto px-8 relative z-10 pt-12 pb-20">
@@ -437,8 +508,8 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-x-6 mb-4">
-                    <img src="images/logo.png" alt="Helaphant Logo" class="h-28 sm:h-40 md:h-48 w-auto object-contain transition-transform duration-300 hover:scale-110">
-                    <h1 class="heading-serif text-[48px] sm:text-[82px] md:text-[110px] leading-[0.88] tracking-[-3px] sm:tracking-[-5px] md:tracking-[-6.2px]">
+                    <img src="images/logo.png" alt="" class="h-28 sm:h-40 md:h-48 w-auto object-contain transition-transform duration-300 hover:scale-110">
+                    <h1 id="hero-heading" class="heading-serif text-[48px] sm:text-[82px] md:text-[110px] leading-[0.88] tracking-[-3px] sm:tracking-[-5px] md:tracking-[-6.2px]">
                         WAR<br>HELAPHANT
                     </h1>
                 </div>
@@ -450,11 +521,11 @@
                 </p>
 
                 <div class="flex flex-wrap gap-4">
-                    <button onclick="document.getElementById('shop').scrollIntoView({ behavior: 'smooth' })" 
+                    <button type="button" onclick="scrollToSection('shop')" 
                             class="px-8 py-4 bg-white text-[#0a0a0a] font-semibold rounded-2xl hover:bg-[#14b8a6] hover:text-white transition-all active:scale-[0.985]">
                         Enter the Shop
                     </button>
-                    <button onclick="document.getElementById('about').scrollIntoView({ behavior: 'smooth' })" 
+                    <button type="button" onclick="scrollToSection('about')" 
                             class="px-8 py-4 border border-white/30 hover:bg-white/5 font-medium rounded-2xl transition-all">
                         Read the Story
                     </button>
@@ -463,18 +534,18 @@
         </div>
 
         <!-- Scroll indicator -->
-        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-y-1 text-xs tracking-widest opacity-60">
+        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-y-1 text-xs tracking-widest text-[#f5f0e6]/70">
             <span>SCROLL TO BEGIN</span>
-            <i class="fa-solid fa-chevron-down"></i>
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </div>
-    </header>
+    </section>
 
     <!-- The Origin / Philosophy -->
-    <section id="about" class="max-w-5xl mx-auto px-8 py-24 border-b border-white/10">
+    <section id="about" class="max-w-5xl mx-auto px-8 py-24 border-b border-white/10" aria-labelledby="about-heading">
         <div class="grid md:grid-cols-12 gap-x-12 items-center">
             <div class="md:col-span-7">
-                <div class="hel-text tracking-[4px] text-[#0f766e] mb-3">THE HELAPHANT</div>
-                <h2 class="heading-serif text-6xl md:text-7xl leading-none tracking-[-2.5px]">What the hell<br>is a Helaphant?</h2>
+                <div class="hel-text tracking-[4px] text-[#14b8a6] mb-3">THE HELAPHANT</div>
+                <h2 id="about-heading" class="heading-serif text-6xl md:text-7xl leading-none tracking-[-2.5px]">What the hell<br>is a Helaphant?</h2>
             </div>
             <div class="md:col-span-5 mt-8 md:mt-6 text-lg text-[#f5f0e6]/80 leading-relaxed">
                 A fusion of two ancient forces.<br><br>
@@ -490,32 +561,32 @@
             <p class="mt-3 text-xl leading-tight text-[#f5f0e6]/90">
                 She creates and protects with the same intensity.
             </p>
-            <div class="mt-6 text-sm text-[#f5f0e6]/60">— Waging war through art.</div>
+            <div class="mt-6 text-sm muted-copy">— Waging war through art.</div>
         </div>
     </section>
 
     <!-- Quote -->
-    <div class="max-w-4xl mx-auto px-8 py-20 text-center border-b border-white/10">
+    <section class="max-w-4xl mx-auto px-8 py-20 text-center border-b border-white/10" aria-label="Quote">
         <div class="max-w-2xl mx-auto">
-            <i class="fa-solid fa-quote-left text-4xl text-[#0f766e] opacity-75 mb-6 block"></i>
+            <i class="fa-solid fa-quote-left text-4xl text-[#14b8a6] mb-6 block" aria-hidden="true"></i>
             <p class="art-quote leading-tight text-balance">
                 “The purpose of life, as far as I can tell... is to find a mode of being that's so meaningful 
                 that the fact that life is suffering is no longer relevant.”
             </p>
-            <div class="mt-6 text-sm tracking-widest text-[#f5f0e6]/60">— JORDAN PETERSON</div>
+            <div class="mt-6 text-sm tracking-widest muted-copy">— JORDAN PETERSON</div>
         </div>
-    </div>
+    </section>
 
     <!-- Game Section -->
-    <section id="game" class="max-w-5xl mx-auto px-8 py-20 border-b border-white/10">
+    <section id="game" class="max-w-5xl mx-auto px-8 py-20 border-b border-white/10" aria-labelledby="game-heading">
         <div class="text-center mb-8">
-            <div class="hel-text tracking-[3px] text-[#0f766e]">ZOMBIE SKETCH</div>
-            <h3 class="heading-serif text-6xl tracking-[-2px]">Helaphant: Zombie Sketch</h3>
+            <div class="hel-text tracking-[3px] text-[#14b8a6]">ZOMBIE SKETCH</div>
+            <h2 id="game-heading" class="heading-serif text-6xl tracking-[-2px]">Helaphant: Zombie Sketch</h2>
             <p class="mt-3 text-[#f5f0e6]/70 max-w-lg mx-auto">
                 Wave-based survival shooter. Clear Wave 6 for a 10% launch discount.<br>
                 Clear Wave 10 for 20% off.
             </p>
-            <p class="text-xs text-[#f5f0e6]/50 mt-2">Play the game to earn and reveal your code. Apply it at checkout.</p>
+            <p class="text-xs muted-copy mt-2">Play the game to earn and reveal your code. Apply it at checkout.</p>
         </div>
 
         <iframe
@@ -527,64 +598,64 @@
         <!-- Leaderboard -->
         <div class="mt-6">
           <div class="text-center mb-2">
-            <span class="hel-text tracking-[2px] text-[#0f766e] text-xs">LEADERBOARD</span>
+            <span class="hel-text tracking-[2px] text-[#14b8a6] text-xs">LEADERBOARD</span>
           </div>
           <div id="leaderboard" class="max-w-[420px] mx-auto text-xs bg-[#0a0a0a]/80 border border-white/10 rounded-xl p-3 overflow-hidden">
             <p class="text-center text-[#f5f0e6]/50 text-xs">Loading top scores...</p>
           </div>
           <div class="text-center mt-1">
-            <button onclick="loadLeaderboard()" class="text-[10px] text-[#14b8a6] hover:underline">Refresh leaderboard</button>
+            <button type="button" onclick="loadLeaderboard()" class="text-[10px] text-[#14b8a6] hover:underline">Refresh leaderboard</button>
           </div>
-          <p class="text-[10px] text-center text-[#f5f0e6]/40 mt-1">Top scores from the Zombie Sketch. Submit your score from inside the game!</p>
+          <p class="text-[10px] text-center muted-copy mt-1">Top scores from the Zombie Sketch. Submit your score from inside the game!</p>
         </div>
     </section>
 
     <!-- Shop Categories -->
-    <section id="shop" class="max-w-7xl mx-auto px-8 py-20">
+    <section id="shop" class="max-w-7xl mx-auto px-8 py-20" aria-labelledby="shop-heading">
         <div class="flex items-end justify-between mb-10">
             <div>
-                <div class="hel-text tracking-[3px] text-[#0f766e]">CURATED FOR THE WHIMSY</div>
-                <h3 class="heading-serif text-6xl tracking-[-2px]">Shop</h3>
+                <div class="hel-text tracking-[3px] text-[#14b8a6]">CURATED FOR THE WHIMSY</div>
+                <h2 id="shop-heading" class="heading-serif text-6xl tracking-[-2px]">Shop</h2>
             </div>
-            <a href="#" onclick="showAllProducts(); return false;" 
+            <a href="#shop" onclick="showAllProducts(); return false;" 
                class="hidden md:flex items-center gap-x-2 text-sm hover:text-[#14b8a6] transition-colors">
-                VIEW FULL CATALOG <i class="fa-solid fa-arrow-right ml-1"></i>
+                VIEW FULL CATALOG <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i>
             </a>
         </div>
 
         <!-- Categories -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div onclick="filterByCategory('all')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
-                <i class="fa-solid fa-th-large text-3xl mb-4 text-[#14b8a6]"></i>
+            <button type="button" onclick="filterByCategory('all')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
+                <i class="fa-solid fa-th-large text-3xl mb-4 text-[#14b8a6]" aria-hidden="true"></i>
                 <div class="font-semibold">All Work</div>
-            </div>
-            <div onclick="filterByCategory('originals')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
-                <div class="category-hel-mark">hel</div>
+            </button>
+            <button type="button" onclick="filterByCategory('originals')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
+                <div class="category-hel-mark" aria-hidden="true">hel</div>
                 <div class="font-semibold">Original Art</div>
-            </div>
-            <div onclick="filterByCategory('prints')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
+            </button>
+            <button type="button" onclick="filterByCategory('prints')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
                 <div class="category-print-mark"><i class="fa-solid fa-skull" aria-hidden="true"></i></div>
                 <div class="font-semibold">Art Prints</div>
-                <div class="text-xs text-[#f5f0e6]/50 mt-0.5">14 pieces</div>
-            </div>
-            <div onclick="filterByCategory('wear')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
-                <i class="fa-solid fa-tshirt text-3xl mb-4 text-[#14b8a6]"></i>
+                <div class="text-xs muted-copy mt-0.5">14 pieces</div>
+            </button>
+            <button type="button" onclick="filterByCategory('wear')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
+                <i class="fa-solid fa-tshirt text-3xl mb-4 text-[#14b8a6]" aria-hidden="true"></i>
                 <div class="font-semibold">Wear It</div>
-                <div class="text-xs text-[#f5f0e6]/50 mt-0.5">Hand-painted</div>
-            </div>
-            <div onclick="filterByCategory('patches')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
+                <div class="text-xs muted-copy mt-0.5">Hand-painted</div>
+            </button>
+            <button type="button" onclick="filterByCategory('patches')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
                 <svg class="w-9 h-9 mx-auto mb-4 text-[#14b8a6]" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
                     <path d="M30 28c-7-12-17-16-24-13 1 10 7 19 21 21l3-8Zm4 0c7-12 17-16 24-13-1 10-7 19-21 21l-3-8Zm-4 10c-8 1-14 7-16 15 8 3 15 0 19-8l-3-7Zm4 0c8 1 14 7 16 15-8 3-15 0-19-8l3-7ZM29 25h6l2 22-5 9-5-9 2-22Z"/>
                     <path d="M30 23 25 16l2-2 5 6m2 3 5-7-2-2-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
                 <div class="font-semibold">Patches</div>
-                <div class="text-xs text-[#f5f0e6]/50 mt-0.5">Iron-on</div>
-            </div>
-            <div onclick="filterByCategory('slaps')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
-                <i class="fa-solid fa-sticky-note text-3xl mb-4 text-[#14b8a6]"></i>
+                <div class="text-xs muted-copy mt-0.5">Iron-on</div>
+            </button>
+            <button type="button" onclick="filterByCategory('slaps')" class="category-card cursor-pointer border border-white/10 hover:border-[#14b8a6] surface rounded-3xl p-6 text-center">
+                <i class="fa-solid fa-sticky-note text-3xl mb-4 text-[#14b8a6]" aria-hidden="true"></i>
                 <div class="font-semibold">Slaps</div>
-                <div class="text-xs text-[#f5f0e6]/50 mt-0.5">Vinyl stickers</div>
-            </div>
+                <div class="text-xs muted-copy mt-0.5">Vinyl stickers</div>
+            </button>
         </div>
 
         <!-- Product Grid -->
@@ -593,55 +664,58 @@
         </div>
 
         <div class="flex justify-center mt-10">
-            <button onclick="showAllProducts()" 
+            <button type="button" onclick="showAllProducts()" 
                     class="px-6 py-3 border border-white/20 hover:bg-white/5 rounded-2xl text-sm flex items-center gap-x-2">
                 <span>Browse full collection</span>
-                <i class="fa-solid fa-arrow-right"></i>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
         </div>
     </section>
 
     <!-- Join the Circle -->
-    <section id="contact" class="max-w-3xl mx-auto px-8 py-20 text-center border-b border-white/10">
+    <section id="contact" class="max-w-3xl mx-auto px-8 py-20 text-center border-b border-white/10" aria-labelledby="contact-heading">
         <div class="mx-auto max-w-md">
-            <h3 class="heading-serif text-5xl tracking-[-1.5px]">LET'S BE FRENS</h3>
+            <h2 id="contact-heading" class="heading-serif text-5xl tracking-[-1.5px]">LET'S BE FRENS</h2>
             <p class="mt-4 text-[#f5f0e6]/70">I won't spam you. Just the occasional email when something actually matters.</p>
 
             <form name="newsletter" onsubmit="subscribeNewsletter(event)" class="mt-8">
                 <!-- Honeypot for spam bots -->
-                <input type="text" name="bot-field" class="hidden" tabindex="-1" autocomplete="off" />
+                <label class="sr-only" for="newsletter-bot">Leave this field empty</label>
+                <input id="newsletter-bot" type="text" name="bot-field" class="hidden" tabindex="-1" autocomplete="off" />
                 <div class="flex">
-                    <input type="email" name="email" placeholder="your@email.com" required
-                           class="flex-1 bg-[#111] border border-white/15 focus:border-[#14b8a6] outline-none px-5 py-3.5 rounded-l-2xl text-sm placeholder:text-[#f5f0e6]/40">
+                    <label class="sr-only" for="newsletter-email">Email address</label>
+                    <input id="newsletter-email" type="email" name="email" placeholder="your@email.com" required
+                           class="flex-1 bg-[#111] border border-white/15 focus:border-[#14b8a6] px-5 py-3.5 rounded-l-2xl text-sm placeholder:text-[#f5f0e6]/60">
                     <button type="submit" 
                             class="px-7 bg-[#0f766e] hover:bg-[#115e59] transition-colors rounded-r-2xl text-sm font-semibold">
                         JOIN
                     </button>
                 </div>
             </form>
-            <div class="text-[11px] text-[#f5f0e6]/40 mt-3">No algorithms. No noise. Just the work.</div>
+            <div class="text-[11px] muted-copy mt-3">No algorithms. No noise. Just the work.</div>
         </div>
     </section>
+    </main>
 
     <!-- Footer -->
-    <footer class="max-w-7xl mx-auto px-8 py-12 text-xs text-[#f5f0e6]/50">
+    <footer class="max-w-7xl mx-auto px-8 py-12 text-xs muted-copy">
         <div class="flex flex-col md:flex-row gap-y-4 items-center justify-between">
             <div>WAR HELAPHANT</div>
             <div class="flex gap-x-6 items-center">
                 <a href="https://x.com/warhelaphant" target="_blank" rel="noopener" class="hover:text-[#f5f0e6] inline-flex items-center gap-x-1.5">
-                    <i class="fa-brands fa-x-twitter"></i>
+                    <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
                     <span>@warhelaphant</span>
                 </a>
                 <a href="https://www.instagram.com/warhelaphant?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
                    target="_blank" rel="noopener"
                    class="hover:text-[#f5f0e6] inline-flex items-center gap-x-1.5">
-                    <i class="fa-brands fa-instagram"></i>
+                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
                     <span>Instagram</span>
                 </a>
             </div>
             <div>
-                <a href="admin.html" target="_blank" class="text-[#14b8a6]/70 hover:text-[#14b8a6] underline">Admin Panel</a>
-                <span class="mx-2 text-[#f5f0e6]/20">•</span>
+                <a href="admin.html" target="_blank" class="text-[#14b8a6] hover:text-[#f5f0e6] underline">Admin Panel</a>
+                <span class="mx-2 text-[#f5f0e6]/40" aria-hidden="true">•</span>
                 <span class="text-[10px]">Handmade in the dark.</span>
             </div>
         </div>
@@ -649,7 +723,8 @@
 
     <!-- Product Modal -->
     <div id="product-modal" onclick="if (event.target.id === 'product-modal') closeProductModal()" 
-         class="product-modal-backdrop hidden fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-3 md:p-4">
+         class="product-modal-backdrop hidden fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-3 md:p-4"
+         role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div onclick="event.stopImmediatePropagation()" 
              class="product-modal-panel modal surface border border-white/10 w-full max-w-4xl rounded-3xl">
             
@@ -664,9 +739,9 @@
                     <div class="flex justify-between items-start">
                         <div>
                             <div id="modal-category" class="text-xs tracking-[2px] text-[#14b8a6]"></div>
-                            <h3 id="modal-title" class="heading-serif text-4xl tracking-[-1.5px] leading-none mt-1"></h3>
+                            <h2 id="modal-title" class="heading-serif text-4xl tracking-[-1.5px] leading-none mt-1"></h2>
                         </div>
-                        <button onclick="closeProductModal()" class="text-2xl text-[#f5f0e6]/40 hover:text-white">×</button>
+                        <button type="button" onclick="closeProductModal()" class="text-2xl text-[#f5f0e6]/80 hover:text-white" aria-label="Close product details">×</button>
                     </div>
 
                     <div id="modal-price" class="text-3xl mt-6 font-semibold"></div>
@@ -677,21 +752,21 @@
                     <div id="modal-variants" class="mt-8"></div>
 
                     <div class="mt-8 flex gap-3">
-                        <button id="modal-add-to-cart" onclick="addCurrentProductToCart()"
+                        <button type="button" id="modal-add-to-cart" onclick="addCurrentProductToCart()"
                                 class="flex-1 py-4 rounded-2xl bg-[#0f766e] hover:bg-[#115e59] font-semibold text-sm tracking-wide transition-colors">
                             ADD TO CART
                         </button>
-                        <button onclick="shareCurrentProduct()"
+                        <button type="button" onclick="shareCurrentProduct()"
                                 class="px-5 border border-white/20 hover:bg-white/5 rounded-2xl text-sm">
                             SHARE
                         </button>
-                        <button onclick="closeProductModal()" 
+                        <button type="button" onclick="closeProductModal()" 
                                 class="px-6 border border-white/20 hover:bg-white/5 rounded-2xl text-sm">
                             CLOSE
                         </button>
                     </div>
 
-                    <div class="text-[10px] text-center text-[#f5f0e6]/40 mt-6">Each piece is made by hand. Slight variations are part of the magic.</div>
+                    <div class="text-[10px] text-center muted-copy mt-6">Each piece is made by hand. Slight variations are part of the magic.</div>
                 </div>
             </div>
         </div>
@@ -699,13 +774,14 @@
 
     <!-- Cart Drawer -->
     <div id="cart-drawer" onclick="if (event.target.id === 'cart-drawer') closeCart()" 
-         class="hidden fixed inset-0 bg-black/80 z-[80]">
+         class="hidden fixed inset-0 bg-black/80 z-[80]"
+         role="dialog" aria-modal="true" aria-labelledby="cart-heading">
         <div onclick="event.stopImmediatePropagation()" 
              class="absolute right-0 top-0 bottom-0 w-full max-w-md surface border-l border-white/10 flex flex-col">
             
             <div class="px-8 py-6 border-b border-white/10 flex items-center justify-between">
-                <div class="text-xl font-semibold">Your Cart</div>
-                <button onclick="closeCart()" class="text-3xl leading-none text-[#f5f0e6]/50 hover:text-white">×</button>
+                <h2 id="cart-heading" class="text-xl font-semibold">Your Cart</h2>
+                <button type="button" onclick="closeCart()" class="text-3xl leading-none text-[#f5f0e6]/80 hover:text-white" aria-label="Close cart">×</button>
             </div>
 
             <div id="cart-items" class="flex-1 overflow-y-auto p-8 space-y-6 text-sm">
@@ -714,15 +790,18 @@
 
             <form id="checkout-details" class="p-8 border-t border-white/10" onsubmit="event.preventDefault(); initiateStripeCheckout()">
                 <div class="space-y-3 mb-6">
-                    <input type="text" name="name" placeholder="Your name" required 
-                           class="w-full bg-[#0a0a0a] border border-white/15 rounded-2xl px-4 py-2 text-sm placeholder:text-[#f5f0e6]/40">
-                    <input type="email" name="email" placeholder="Your email" required 
-                           class="w-full bg-[#0a0a0a] border border-white/15 rounded-2xl px-4 py-2 text-sm placeholder:text-[#f5f0e6]/40">
-                    <textarea name="notes" placeholder="Special requests or notes" rows="2"
-                              class="w-full bg-[#0a0a0a] border border-white/15 rounded-2xl px-4 py-2 text-sm placeholder:text-[#f5f0e6]/40 resize-y"></textarea>
+                    <label class="sr-only" for="checkout-name">Your name</label>
+                    <input id="checkout-name" type="text" name="name" placeholder="Your name" required 
+                           class="w-full bg-[#0a0a0a] border border-white/15 rounded-2xl px-4 py-2 text-sm placeholder:text-[#f5f0e6]/60">
+                    <label class="sr-only" for="checkout-email">Your email</label>
+                    <input id="checkout-email" type="email" name="email" placeholder="Your email" required 
+                           class="w-full bg-[#0a0a0a] border border-white/15 rounded-2xl px-4 py-2 text-sm placeholder:text-[#f5f0e6]/60">
+                    <label class="sr-only" for="checkout-notes">Special requests or notes</label>
+                    <textarea id="checkout-notes" name="notes" placeholder="Special requests or notes" rows="2"
+                              class="w-full bg-[#0a0a0a] border border-white/15 rounded-2xl px-4 py-2 text-sm placeholder:text-[#f5f0e6]/60 resize-y"></textarea>
                 </div>
 
-                <div id="game-reward-note" class="hidden mb-4 rounded-xl border border-[#14b8a6]/40 bg-[#14b8a6]/10 px-4 py-3 text-xs text-[#bff7ee]" role="status"></div>
+                <div id="game-reward-note" class="hidden mb-4 rounded-xl border border-[#14b8a6]/40 bg-[#14b8a6]/10 px-4 py-3 text-xs text-[#bff7ee]" role="status" aria-live="polite"></div>
 
                 <div class="flex justify-between text-lg font-medium mb-4">
                     <span>Total</span>
@@ -735,12 +814,13 @@
                     CHECKOUT WITH STRIPE
                 </button>
                 
-                <div class="text-center text-[10px] text-[#f5f0e6]/40 mt-4">
+                <div class="text-center text-[10px] muted-copy mt-4">
                     Secure card payment via Stripe.
                 </div>
             </form>
         </div>
     </div>
+    <div id="toast-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
     <script>
         // ============================================
@@ -752,6 +832,70 @@
         // Stripe publishable key (LIVE). Secret key lives ONLY in Netlify env var STRIPE_SECRET_KEY (must be sk_live_... to match).
         // Netlify function: netlify/functions/create-stripe-checkout.js
         const STRIPE_PUBLISHABLE_KEY = 'pk_live_51Tj6a4PbFiMbYnYc4WaQsBYX57pGTGnHZl8FsJOj25a2I2QRDoUX05qgaQN62N3ScRR5RFotUI2knWTG0W4X17jG00L6Cs5Snf';
+
+        const dialogStack = [];
+
+        function prefersReducedMotion() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        function scrollBehavior() {
+            return prefersReducedMotion() ? 'auto' : 'smooth';
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        }
+
+        function getFocusableElements(container) {
+            if (!container) return [];
+            return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                .filter((el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true' && (el.offsetParent !== null || el === document.activeElement));
+        }
+
+        function announce(message) {
+            const live = document.getElementById('toast-live');
+            if (live) live.textContent = message;
+        }
+
+        function setExpanded(triggerId, expanded) {
+            const trigger = document.getElementById(triggerId);
+            if (trigger) trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        }
+
+        function openManagedDialog(dialog, { triggerId, initialFocus } = {}) {
+            if (!dialog) return;
+            const lastFocus = document.activeElement;
+            dialogStack.push({ dialog, lastFocus, triggerId });
+            dialog.classList.remove('hidden');
+            if (!dialog.classList.contains('flex') && dialog.id !== 'mobile-menu') {
+                dialog.classList.add('flex');
+            }
+            if (dialog.id === 'mobile-menu') dialog.classList.add('flex');
+            const focusTarget = initialFocus || getFocusableElements(dialog)[0] || dialog;
+            if (focusTarget && typeof focusTarget.focus === 'function') {
+                setTimeout(() => focusTarget.focus(), 0);
+            }
+            if (triggerId) setExpanded(triggerId, true);
+        }
+
+        function closeManagedDialog(dialog) {
+            if (!dialog) return;
+            const index = [...dialogStack].map((entry) => entry.dialog).lastIndexOf(dialog);
+            const entry = index >= 0 ? dialogStack.splice(index, 1)[0] : null;
+            dialog.classList.add('hidden');
+            dialog.classList.remove('flex');
+            if (entry?.triggerId) setExpanded(entry.triggerId, false);
+            const restore = entry?.lastFocus;
+            if (restore && typeof restore.focus === 'function' && document.contains(restore)) {
+                restore.focus();
+            }
+        }
+
+        function getActiveDialog() {
+            return dialogStack.length ? dialogStack[dialogStack.length - 1].dialog : null;
+        }
         
         let supabaseClient = null;
 
@@ -1050,9 +1194,10 @@
         function createProductCard(product) {
                 const soldOut = isSoldOut(product);
                 const card = document.createElement('div');
-                card.className = `product-card surface border border-white/10 rounded-3xl overflow-hidden group ${soldOut ? 'opacity-70' : 'cursor-pointer'}`;
+                card.className = `product-card surface border border-white/10 rounded-3xl overflow-hidden group ${soldOut ? '' : 'cursor-pointer'}`;
                 
                 card.innerHTML = `
+                    <button type="button" class="block w-full text-left bg-transparent border-0 p-0 text-inherit font-inherit" onclick="showProductModal(${product.id})">
                     <div class="relative h-72 bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
                         <img src="${product.image}" alt="${product.title}" loading="lazy" decoding="async"
                              class="max-h-[260px] object-contain group-hover:scale-105 transition-transform duration-700"
@@ -1070,7 +1215,7 @@
                         ` : ''}
                     </div>
                     
-                    <div class="p-5">
+                    <div class="p-5 pb-0">
                         <div class="flex justify-between items-baseline">
                             <div>
                                 <div class="font-semibold text-lg leading-tight">${product.title}</div>
@@ -1080,25 +1225,28 @@
                                 <div class="font-mono text-xl font-medium">$${product.price}</div>
                             </div>
                         </div>
-                        
-                        <div class="mt-5 flex gap-3">
+                    </div>
+                    </button>
+                    <div class="p-5 pt-5">
+                        <div class="flex gap-3">
                             ${soldOut ? `
                                 <div class="flex-1 text-center text-sm py-2.5 border border-red-500/30 text-red-300 rounded-2xl">Sold Out</div>
                             ` : `
-                                <button onclick="event.stopImmediatePropagation(); quickAddToCart(${product.id});"
-                                        class="flex-1 text-sm py-2.5 border border-white/15 hover:bg-white/5 rounded-2xl transition-colors">
+                                <button type="button" onclick="quickAddToCart(${product.id});"
+                                        class="flex-1 text-sm py-2.5 border border-white/15 hover:bg-white/5 rounded-2xl transition-colors"
+                                        aria-label="Quick add ${product.title}">
                                     Quick Add
                                 </button>
                             `}
-                            <button onclick="event.stopImmediatePropagation(); showProductModal(${product.id});" 
-                                    class="flex-1 text-sm py-2.5 bg-white/5 hover:bg-white/10 rounded-2xl transition-colors">
+                            <button type="button" onclick="showProductModal(${product.id});" 
+                                    class="flex-1 text-sm py-2.5 bg-white/5 hover:bg-white/10 rounded-2xl transition-colors"
+                                    aria-label="View details for ${product.title}">
                                 View Details
                             </button>
                         </div>
                     </div>
                 `;
                 
-                card.onclick = () => showProductModal(product.id);
                 return card;
         }
 
@@ -1158,14 +1306,14 @@
             if (shouldUpdateUrl) syncCategoryUrl(category);
             
             // Scroll to shop
-            document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('shop').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
         }
 
         function showAllProducts() {
             currentFilter = 'all';
             renderProducts(products);
             syncCategoryUrl('all');
-            document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('shop').scrollIntoView({ behavior: scrollBehavior() });
         }
 
         function showFeaturedProducts() {
@@ -1288,7 +1436,7 @@
             if (isSoldOut(product)) {
                 addToCartButton.disabled = true;
                 addToCartButton.textContent = 'SOLD OUT';
-                addToCartButton.className = 'flex-1 py-4 rounded-2xl bg-white/10 text-[#f5f0e6]/45 font-semibold text-sm tracking-wide cursor-not-allowed';
+                addToCartButton.className = 'flex-1 py-4 rounded-2xl bg-white/10 text-[#f5f0e6]/70 font-semibold text-sm tracking-wide cursor-not-allowed';
             } else {
                 addToCartButton.disabled = false;
                 addToCartButton.textContent = 'ADD TO CART';
@@ -1303,16 +1451,17 @@
                 <div class="text-xs tracking-[2px] text-[#14b8a6] mb-3">SELECT ${options.length > 1 ? 'OPTION' : 'SIZE'}</div>
                 <div class="flex flex-wrap gap-2" id="variant-buttons">
                     ${options.map((option, i) => `
-                        <button onclick="selectVariant(this, '${option.label}', ${option.price})"
-                                class="variant-btn px-5 py-2 text-sm border ${i === 0 ? 'border-[#14b8a6] bg-white/5' : 'border-white/15'} hover:border-[#14b8a6] rounded-2xl transition-colors">
+                        <button type="button" onclick="selectVariant(this, '${option.label}', ${option.price})"
+                                class="variant-btn px-5 py-2 text-sm border ${i === 0 ? 'border-[#14b8a6] bg-white/5' : 'border-white/15'} hover:border-[#14b8a6] rounded-2xl transition-colors"
+                                aria-pressed="${i === 0 ? 'true' : 'false'}">
                             ${option.label}${['prints', 'portraits'].includes(product.category) ? ` — $${option.price}` : ''}
                         </button>
                     `).join('')}
                 </div>
             `;
 
-            document.getElementById('product-modal').classList.remove('hidden');
-            document.getElementById('product-modal').classList.add('flex');
+            const modal = document.getElementById('product-modal');
+            openManagedDialog(modal, { initialFocus: modal.querySelector('[aria-label="Close product details"]') });
             document.body.dataset.productModalOverflow = document.body.style.overflow;
             document.body.style.overflow = 'hidden';
             if (shouldUpdateUrl) syncProductUrl(product);
@@ -1351,11 +1500,13 @@
             document.querySelectorAll('#variant-buttons .variant-btn').forEach(btn => {
                 btn.classList.remove('border-[#14b8a6]', 'bg-white/5');
                 btn.classList.add('border-white/15');
+                btn.setAttribute('aria-pressed', 'false');
             });
             
             // Select clicked
             element.classList.add('border-[#14b8a6]', 'bg-white/5');
             element.classList.remove('border-white/15');
+            element.setAttribute('aria-pressed', 'true');
             
             // Store selection
             currentProduct.selectedVariant = value;
@@ -1365,8 +1516,7 @@
 
         function closeProductModal() {
             const modal = document.getElementById('product-modal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
+            closeManagedDialog(modal);
             document.body.style.overflow = document.body.dataset.productModalOverflow || '';
             delete document.body.dataset.productModalOverflow;
             clearProductUrl();
@@ -1410,11 +1560,13 @@
             updateCartCount();
             
             // Nice feedback
+            announce(`Added ${product.title} to cart`);
             const toast = document.createElement('div');
             toast.className = `fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#111] border border-white/10 px-5 py-3 rounded-2xl text-sm flex items-center gap-x-3 shadow-2xl z-[90]`;
+            toast.setAttribute('role', 'status');
             toast.innerHTML = `
                 <span>Added <strong>${product.title}</strong></span>
-                <button onclick="openCart(); this.parentElement.remove()" class="underline text-[#14b8a6]">View cart</button>
+                <button type="button" onclick="openCart(); this.parentElement.remove()" class="underline text-[#14b8a6]">View cart</button>
             `;
             document.body.appendChild(toast);
             
@@ -1427,6 +1579,7 @@
             const countEl = document.getElementById('cart-count');
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
             countEl.textContent = totalItems;
+            countEl.setAttribute('aria-label', totalItems === 1 ? '1 item in cart' : `${totalItems} items in cart`);
             
             if (totalItems === 0) {
                 countEl.classList.add('hidden');
@@ -1437,18 +1590,16 @@
 
         function openCart() {
             const drawer = document.getElementById('cart-drawer');
-            const itemsContainer = document.getElementById('cart-items');
-
-            drawer.classList.remove('hidden');
-            drawer.classList.add('flex');
-
+            openManagedDialog(drawer, {
+                triggerId: 'cart-trigger',
+                initialFocus: drawer.querySelector('[aria-label="Close cart"]')
+            });
             renderCartItems();
         }
 
         function closeCart() {
             const drawer = document.getElementById('cart-drawer');
-            drawer.classList.remove('flex');
-            drawer.classList.add('hidden');
+            closeManagedDialog(drawer);
         }
 
         function renderCartItems() {
@@ -1458,9 +1609,9 @@
             if (cart.length === 0) {
                 container.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center opacity-60">
-                        <i class="fa-solid fa-shopping-bag text-4xl mb-4"></i>
+                        <i class="fa-solid fa-shopping-bag text-4xl mb-4" aria-hidden="true"></i>
                         <div>Your cart is empty</div>
-                        <button onclick="closeCart()" class="mt-4 text-xs underline">Continue shopping</button>
+                        <button type="button" onclick="closeCart()" class="mt-4 text-xs underline">Continue shopping</button>
                     </div>
                 `;
                 totalEl.textContent = '$0';
@@ -1477,7 +1628,7 @@
                 html += `
                     <div class="flex gap-4">
                         <div class="w-20 h-20 bg-[#0a0a0a] rounded-2xl overflow-hidden flex-shrink-0 border border-white/10">
-                            <img src="${item.image}" class="w-full h-full object-cover" onerror="this.src='https://picsum.photos/id/1015/600/600'">
+                            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://picsum.photos/id/1015/600/600'">
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="font-medium leading-tight">${item.title}</div>
@@ -1487,12 +1638,12 @@
                                 <div class="font-mono text-sm">$${item.price} × ${item.quantity}</div>
                                 
                                 <div class="flex items-center gap-x-2 text-sm">
-                                    <button onclick="changeCartQuantity(${index}, -1)" class="w-7 h-7 border border-white/15 hover:bg-white/5 rounded-xl">-</button>
+                                    <button type="button" onclick="changeCartQuantity(${index}, -1)" class="w-7 h-7 border border-white/15 hover:bg-white/5 rounded-xl" aria-label="Decrease quantity of ${item.title}">-</button>
                                     <div class="font-mono w-5 text-center">${item.quantity}</div>
-                                    <button onclick="changeCartQuantity(${index}, 1)" class="w-7 h-7 border border-white/15 hover:bg-white/5 rounded-xl">+</button>
+                                    <button type="button" onclick="changeCartQuantity(${index}, 1)" class="w-7 h-7 border border-white/15 hover:bg-white/5 rounded-xl" aria-label="Increase quantity of ${item.title}">+</button>
                                     
-                                    <button onclick="removeFromCart(${index})" class="ml-3 text-[#0f766e] hover:text-red-500">
-                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    <button type="button" onclick="removeFromCart(${index})" class="ml-3 text-[#14b8a6] hover:text-red-400" aria-label="Remove ${item.title} from cart">
+                                        <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </div>
@@ -1541,8 +1692,10 @@
         }
 
         function showCheckoutToast(title, detail, isError) {
+            announce(`${title}. ${detail}`);
             const el = document.createElement('div');
             el.className = 'fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#111] border border-white/10 px-6 py-4 rounded-2xl text-sm shadow-2xl z-[90] max-w-sm text-center';
+            el.setAttribute('role', 'status');
             el.innerHTML = `
                 <div class="font-medium ${isError ? 'text-red-400' : 'text-[#14b8a6]'}">${title}</div>
                 <div class="text-[#f5f0e6]/70 mt-1 text-xs">${detail}</div>
@@ -1583,11 +1736,18 @@
             panel.appendChild(close);
 
             backdrop.addEventListener('click', (event) => {
-                if (event.target === backdrop) backdrop.remove();
+                if (event.target === backdrop) {
+                    closeManagedDialog(backdrop);
+                    backdrop.remove();
+                }
+            });
+            close.addEventListener('click', () => {
+                closeManagedDialog(backdrop);
+                backdrop.remove();
             });
             backdrop.appendChild(panel);
             document.body.appendChild(backdrop);
-            close.focus();
+            openManagedDialog(backdrop, { initialFocus: close });
         }
 
         function launchOrderCelebration() {
@@ -1664,6 +1824,8 @@
 
                 const panel = document.createElement('div');
                 panel.className = 'fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#111] border border-[#14b8a6]/50 px-6 py-5 rounded-2xl text-sm shadow-2xl z-[90] max-w-sm w-[calc(100%-2rem)]';
+                panel.setAttribute('role', 'status');
+                panel.setAttribute('aria-live', 'polite');
                 const title = document.createElement('div');
                 title.className = 'font-medium text-[#14b8a6] text-center';
                 title.textContent = 'Your download is ready';
@@ -1938,8 +2100,15 @@
 
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-            menu.classList.toggle('flex');
+            const isOpen = !menu.classList.contains('hidden');
+            if (isOpen) {
+                closeManagedDialog(menu);
+            } else {
+                openManagedDialog(menu, {
+                    triggerId: 'mobile-menu-trigger',
+                    initialFocus: menu.querySelector('[aria-label="Close menu"]')
+                });
+            }
         }
 
         // ============================================
@@ -2029,9 +2198,17 @@
                 return;
             }
 
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const reducedMotion = prefersReducedMotion();
+            if (reducedMotion) {
+                intro.remove();
+                return;
+            }
+
+            openManagedDialog(intro, { initialFocus: skip });
+
             const context = canvas.getContext('2d', { alpha: false });
             if (!context) {
+                closeManagedDialog(intro);
                 intro.remove();
                 return;
             }
@@ -2203,6 +2380,7 @@
                 try { sessionStorage.setItem('helaphant_intro_seen', '1'); } catch (error) {}
                 intro.classList.add('is-leaving');
                 document.body.style.overflow = previousOverflow;
+                closeManagedDialog(intro);
                 setTimeout(() => intro.remove(), 900);
             }
 
@@ -2211,7 +2389,8 @@
             frame = requestAnimationFrame(drawForest);
             window.addEventListener('resize', resizeForest, { passive: true });
             skip.addEventListener('click', finishIntro);
-            setTimeout(finishIntro, reducedMotion ? 1500 : 5700);
+            skip.focus();
+            setTimeout(finishIntro, 5700);
         }
 
         async function initializeEverything() {
@@ -2242,20 +2421,39 @@
         // Boot the site
         window.onload = initializeEverything;
         
-        // Keyboard support
+        // Keyboard support for dialogs, drawers, and the mobile menu
         document.addEventListener('keydown', function(e) {
-            if (e.key === "Escape") {
-                const modals = document.querySelectorAll('.fixed');
-                if (modals.length > 0) {
-                    modals[modals.length-1].remove();
+            const activeDialog = getActiveDialog();
+            if (!activeDialog) return;
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                if (activeDialog.id === 'product-modal') closeProductModal();
+                else if (activeDialog.id === 'cart-drawer') closeCart();
+                else if (activeDialog.id === 'mobile-menu') toggleMobileMenu();
+                else if (activeDialog.id === 'forest-intro') {
+                    document.getElementById('forest-intro-skip')?.click();
                 } else {
-                    const cartDrawer = document.getElementById('cart-drawer');
-                    if (!cartDrawer.classList.contains('hidden')) closeCart();
-                    else {
-                        const prodModal = document.getElementById('product-modal');
-                        if (!prodModal.classList.contains('hidden')) closeProductModal();
-                    }
+                    closeManagedDialog(activeDialog);
+                    if (activeDialog.parentElement) activeDialog.remove();
                 }
+                return;
+            }
+
+            if (e.key !== 'Tab') return;
+            const focusable = getFocusableElements(activeDialog);
+            if (!focusable.length) {
+                e.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
             }
         });
     </script>
