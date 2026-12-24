@@ -31,9 +31,50 @@
         }
 
         .admin-input:focus {
-            border-color: #0f766e;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: fixed;
+            left: -10000px;
+            top: 1rem;
+            z-index: 400;
+            padding: 0.75rem 1rem;
+            background: #f5f0e6;
+            color: #0a0a0a;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            text-decoration: none;
+        }
+
+        .skip-link:focus,
+        .skip-link:focus-visible {
+            left: 1rem;
+        }
+
+        :focus-visible {
+            outline: 2px solid #14b8a6;
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            a, button, .product-row {
+                transition: none !important;
+                animation: none !important;
+            }
         }
 
         .product-row {
@@ -50,48 +91,50 @@
     </style>
 </head>
 <body class="bg-[#0a0a0a] text-[#f5f0e6]">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <!-- Top Bar -->
-    <div class="border-b border-white/10">
+    <header class="border-b border-white/10">
         <div class="max-w-7xl mx-auto px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-x-4">
-                <img src="images/logo.png" alt="Helaphant Logo" class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-110">
+                <img src="images/logo.png" alt="" class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-110">
                 <div>
                     <span class="font-semibold text-xl">WAR HELAPHANT</span>
                     <span class="text-xs ml-3 px-2 py-0.5 rounded bg-[#0f766e]/20 text-[#14b8a6]">ADMIN</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-x-4 text-sm">
+            <nav class="flex items-center gap-x-4 text-sm" aria-label="Admin">
                 <a href="index.html" target="_blank" 
                    class="flex items-center gap-x-2 px-4 py-2 rounded-xl border border-white/10 hover:bg-white/5 transition-colors">
-                    <i class="fa-solid fa-external-link-alt"></i>
+                    <i class="fa-solid fa-external-link-alt" aria-hidden="true"></i>
                     <span>View Live Site</span>
                 </a>
-                <button onclick="logout()" 
+                <button type="button" onclick="logout()" 
                         class="flex items-center gap-x-2 px-4 py-2 rounded-xl hover:bg-white/5 text-[#f5f0e6]/70">
-                    <i class="fa-solid fa-sign-out-alt"></i>
+                    <i class="fa-solid fa-sign-out-alt" aria-hidden="true"></i>
                     <span>Exit Admin</span>
                 </button>
-            </div>
+            </nav>
         </div>
-    </div>
+    </header>
 
+    <main id="main-content">
     <div id="admin-content" class="max-w-7xl mx-auto px-8 py-10" style="display: none;">
         <!-- Header -->
         <div class="flex items-end justify-between mb-8">
             <div>
-                <div class="text-xs tracking-[3px] text-[#0f766e]">CONTENT MANAGEMENT</div>
+                <div class="text-xs tracking-[3px] text-[#14b8a6]">CONTENT MANAGEMENT</div>
                 <h1 class="heading-serif text-5xl tracking-[-1.5px]">Product Editor</h1>
             </div>
             <div class="flex gap-3">
-                <button onclick="resetToDefaults()" 
+                <button type="button" onclick="resetToDefaults()" 
                         class="px-5 py-2.5 text-sm border border-white/15 hover:bg-white/5 rounded-2xl flex items-center gap-x-2">
-                    <i class="fa-solid fa-undo"></i>
+                    <i class="fa-solid fa-undo" aria-hidden="true"></i>
                     <span>Reset to Defaults</span>
                 </button>
-                <button onclick="showAddModal()" 
+                <button type="button" id="add-product-trigger" onclick="showAddModal()" 
                         class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white rounded-2xl text-sm font-semibold flex items-center gap-x-2">
-                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     <span>Add New Product</span>
                 </button>
             </div>
@@ -104,9 +147,9 @@
                 <div class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></div>
                 <span>Connecting to Supabase...</span>
             </div>
-            <button onclick="reloadFromSupabase()" 
+            <button type="button" onclick="reloadFromSupabase()" 
                     class="text-xs px-3 py-1.5 border border-white/15 rounded-full hover:bg-white/5 flex items-center gap-x-1">
-                <i class="fa-solid fa-sync text-xs"></i>
+                <i class="fa-solid fa-sync text-xs" aria-hidden="true"></i>
                 <span>Reload from DB</span>
             </button>
         </div>
@@ -159,41 +202,42 @@
             </div>
         </div>
 
-        <div class="mt-6 text-xs text-[#f5f0e6]/40 max-w-2xl">
+        <div class="mt-6 text-xs text-[#f5f0e6]/70 max-w-2xl">
             <strong>How this works:</strong> This editor uses your signed-in Supabase account. Product changes are saved to the shared catalog and appear on the live site.
         </div>
     </div>
 
     <!-- Add / Edit Modal -->
     <div id="product-modal" onclick="if (event.target.id === 'product-modal') closeModal()" 
-         class="hidden fixed inset-0 bg-black/90 z-50 flex items-start md:items-center justify-center overflow-y-auto p-4 md:p-6">
+         class="hidden fixed inset-0 bg-black/90 z-50 flex items-start md:items-center justify-center overflow-y-auto p-4 md:p-6"
+         role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
         <div onclick="event.stopImmediatePropagation()" 
              class="surface border border-white/10 w-full max-w-2xl max-h-[calc(100vh-2rem)] my-auto rounded-3xl overflow-hidden flex flex-col">
             
             <div class="px-8 py-6 border-b border-white/10 flex items-center justify-between shrink-0">
-                <div class="font-semibold text-xl" id="modal-title-text">Add New Product</div>
-                <button onclick="closeModal()" class="text-3xl text-[#f5f0e6]/40 hover:text-white">×</button>
+                <h2 class="font-semibold text-xl" id="modal-title-text">Add New Product</h2>
+                <button type="button" onclick="closeModal()" class="text-3xl text-[#f5f0e6]/80 hover:text-white" aria-label="Close product editor">×</button>
             </div>
 
             <div class="p-8 space-y-6 overflow-y-auto">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
-                        <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">TITLE</label>
+                        <label for="form-title" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">TITLE</label>
                         <input id="form-title" type="text" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">PRICE (USD)</label>
+                        <label for="form-price" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">PRICE (USD)</label>
                         <input id="form-price" type="number" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">STOCK</label>
+                        <label for="form-stock" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">STOCK</label>
                         <input id="form-stock" type="number" min="0" step="1" placeholder="Leave blank for unlimited" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
-                        <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">CATEGORY</label>
+                        <label for="form-category" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">CATEGORY</label>
                         <select id="form-category" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                             <option value="wear">Wear It (Clothing)</option>
                             <option value="prints">Art Prints</option>
@@ -205,19 +249,19 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">SERIES / COLLECTION (optional)</label>
+                        <label for="form-series" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">SERIES / COLLECTION (optional)</label>
                         <input id="form-series" type="text" placeholder="Birds • Dark Fae • War"
                                class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">BADGE (optional)</label>
+                        <label for="form-badge" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">BADGE (optional)</label>
                         <input id="form-badge" type="text" placeholder="Pre-order • Limited • Best seller" 
                                class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">DESCRIPTION</label>
+                    <label for="form-description" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">DESCRIPTION</label>
                     <textarea id="form-description" rows="3" 
                               class="admin-input w-full rounded-2xl px-4 py-3 text-sm resize-y"></textarea>
                 </div>
@@ -231,9 +275,10 @@
                 </label>
 
                 <div>
-                    <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">ARTWORK PHOTOS</label>
+                    <label for="form-images" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">ARTWORK PHOTOS</label>
                     <input id="form-images" type="file" accept="image/jpeg,image/png,image/webp" multiple
                            class="block w-full text-sm text-[#f5f0e6]/70 file:mr-4 file:rounded-xl file:border-0 file:bg-[#0f766e] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#115e59]">
+                    <label for="form-image" class="sr-only">Optional backup image URL</label>
                     <input id="form-image" type="url" placeholder="Optional backup image URL"
                            class="admin-input w-full rounded-2xl px-4 py-3 text-sm mt-3" oninput="updateImagePreview()">
                     <div id="image-previews" class="mt-3 grid grid-cols-4 gap-3"></div>
@@ -241,24 +286,24 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">DIGITAL DOWNLOAD FILE</label>
+                    <label for="form-digital-file" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">DIGITAL DOWNLOAD FILE</label>
                     <input id="form-digital-file" type="file"
                            class="block w-full text-sm text-[#f5f0e6]/70 file:mr-4 file:rounded-xl file:border-0 file:bg-[#0f766e] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#115e59]">
                     <div id="digital-file-status" class="text-xs text-[#f5f0e6]/50 mt-2">Add a file only for products marked Digital download.</div>
                 </div>
 
                 <div>
-                    <label class="block text-xs tracking-widest text-[#f5f0e6]/60 mb-2">VARIANTS (comma separated)</label>
+                    <label for="form-variants" class="block text-xs tracking-widest text-[#f5f0e6]/70 mb-2">VARIANTS (comma separated)</label>
                     <input id="form-variants" type="text" placeholder="S, M, L, XL" 
                            class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
-                    <div class="text-[10px] text-[#f5f0e6]/40 mt-1">Example: S, M, L, XL &nbsp;&nbsp;or&nbsp;&nbsp; Standard, Signed. For Pet Portraits: 5 x 7 | 55, 8 x 10 | 105, 11 x 14 | 120</div>
+                    <div class="text-[10px] text-[#f5f0e6]/70 mt-1">Example: S, M, L, XL &nbsp;&nbsp;or&nbsp;&nbsp; Standard, Signed. For Pet Portraits: 5 x 7 | 55, 8 x 10 | 105, 11 x 14 | 120</div>
                 </div>
             </div>
 
             <div class="px-8 py-6 bg-[#0a0a0a] border-t border-white/10 flex gap-3 justify-end shrink-0">
-                <button onclick="closeModal()" 
+                <button type="button" onclick="closeModal()" 
                         class="px-6 py-3 rounded-2xl border border-white/15 hover:bg-white/5 text-sm">Cancel</button>
-                <button onclick="saveProductFromForm()" 
+                <button type="button" onclick="saveProductFromForm()" 
                         class="px-8 py-3 bg-[#0f766e] hover:bg-[#115e59] rounded-2xl text-sm font-semibold">Save Product</button>
             </div>
         </div>
@@ -272,6 +317,38 @@
         const SUPABASE_KEY = 'sb_publishable_B8Dn3MXwiA8W5N-SnNBw_A_F9Xoi3PN';
         
         let supabaseClient = null;
+        const adminDialogStack = [];
+
+        function getFocusableElements(container) {
+            if (!container) return [];
+            return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                .filter((el) => el.offsetParent !== null || el === document.activeElement);
+        }
+
+        function openAdminDialog(dialog, initialFocus) {
+            if (!dialog) return;
+            if (adminDialogStack.some((entry) => entry.dialog === dialog)) {
+                const target = initialFocus || getFocusableElements(dialog)[0];
+                if (target) setTimeout(() => target.focus(), 0);
+                return;
+            }
+            adminDialogStack.push({ dialog, lastFocus: document.activeElement });
+            dialog.classList.remove('hidden');
+            dialog.classList.add('flex');
+            const target = initialFocus || getFocusableElements(dialog)[0];
+            if (target) setTimeout(() => target.focus(), 0);
+        }
+
+        function closeAdminDialog(dialog) {
+            if (!dialog) return;
+            const index = [...adminDialogStack].map((entry) => entry.dialog).lastIndexOf(dialog);
+            const entry = index >= 0 ? adminDialogStack.splice(index, 1)[0] : null;
+            dialog.classList.add('hidden');
+            dialog.classList.remove('flex');
+            if (entry?.lastFocus && typeof entry.lastFocus.focus === 'function' && document.contains(entry.lastFocus)) {
+                entry.lastFocus.focus();
+            }
+        }
 
         function getSupabaseClient() {
             if (!supabaseClient && window.supabase) {
@@ -412,13 +489,13 @@
                     : '';
                 const stock = Number.isInteger(product.inventory_count) ? product.inventory_count : null;
                 const stockHtml = stock === null
-                    ? '<span class="text-[#f5f0e6]/40">Unlimited</span>'
+                    ? '<span class="text-[#f5f0e6]/70">Unlimited</span>'
                     : stock === 0
                         ? '<span class="text-red-400 font-semibold">Sold out</span>'
                         : `<span>${stock}</span>`;
 
                 row.innerHTML = `
-                    <td class="px-6 py-5 font-mono text-xs text-[#f5f0e6]/40">
+                    <td class="px-6 py-5 font-mono text-xs text-[#f5f0e6]/70">
                         <span class="mr-2 cursor-grab text-[#14b8a6]" title="Drag to reorder" aria-label="Drag to reorder">⠿</span>${product.id}
                     </td>
                     <td class="px-6 py-5">
@@ -499,8 +576,7 @@
             document.getElementById('digital-file-status').textContent = 'Add a file only for products marked Digital download.';
             
             updateImagePreview();
-            document.getElementById('product-modal').classList.remove('hidden');
-            document.getElementById('product-modal').classList.add('flex');
+            openAdminDialog(document.getElementById('product-modal'), document.getElementById('form-title'));
         }
 
         function editProduct(id) {
@@ -531,8 +607,7 @@
                 : 'Add a file only for products marked Digital download.';
 
             updateImagePreview();
-            document.getElementById('product-modal').classList.remove('hidden');
-            document.getElementById('product-modal').classList.add('flex');
+            openAdminDialog(document.getElementById('product-modal'), document.getElementById('form-title'));
         }
 
         function updateImagePreview() {
@@ -545,7 +620,7 @@
             const container = document.getElementById('image-previews');
             if (!container) return;
             if (productImages.length === 0) {
-                container.innerHTML = '<div class="col-span-4 text-xs text-[#f5f0e6]/40 py-2">No artwork photos selected yet.</div>';
+                container.innerHTML = '<div class="col-span-4 text-xs text-[#f5f0e6]/70 py-2">No artwork photos selected yet.</div>';
                 return;
             }
             container.innerHTML = productImages.map((url, index) => `
@@ -828,8 +903,7 @@
 
         function closeModal() {
             const modal = document.getElementById('product-modal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
+            closeAdminDialog(modal);
             editingId = null;
         }
 
@@ -872,6 +946,7 @@
             const login = document.getElementById('login-screen');
             if (login) {
                 login.style.display = 'flex';
+                openAdminDialog(login, document.getElementById('login-email'));
             }
             // Focus the password field
             setTimeout(() => {
@@ -884,6 +959,7 @@
             const login = document.getElementById('login-screen');
             if (login) {
                 login.style.display = 'none';
+                closeAdminDialog(login);
             }
         }
 
@@ -925,14 +1001,17 @@
             const input = document.getElementById('login-password');
             const icon = document.getElementById('password-icon');
             
+            const toggle = icon.closest('button');
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.classList.remove('fa-eye');
                 icon.classList.add('fa-eye-slash');
+                if (toggle) toggle.setAttribute('aria-label', 'Hide password');
             } else {
                 input.type = 'password';
                 icon.classList.remove('fa-eye-slash');
                 icon.classList.add('fa-eye');
+                if (toggle) toggle.setAttribute('aria-label', 'Show password');
             }
         }
 
@@ -941,8 +1020,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('flex');
             
-            document.getElementById('set-password-modal').classList.remove('hidden');
-            document.getElementById('set-password-modal').classList.add('flex');
+            openAdminDialog(document.getElementById('set-password-modal'), document.getElementById('current-password'));
             
             // Clear fields
             document.getElementById('current-password').value = '';
@@ -958,8 +1036,7 @@
         }
 
         function closeSetPasswordModal() {
-            document.getElementById('set-password-modal').classList.remove('flex');
-            document.getElementById('set-password-modal').classList.add('hidden');
+            closeAdminDialog(document.getElementById('set-password-modal'));
             
             // If we're still locked, show login again
             if (!isUnlockedThisSession()) {
@@ -1020,10 +1097,24 @@
                 e.preventDefault();
                 showAddModal();
             }
-            if (e.key === "Escape") {
-                const modal = document.getElementById('product-modal');
-                if (!modal.classList.contains('hidden')) {
-                    closeModal();
+            const active = adminDialogStack.length ? adminDialogStack[adminDialogStack.length - 1].dialog : null;
+            if (e.key === "Escape" && active) {
+                e.preventDefault();
+                if (active.id === 'product-modal') closeModal();
+                else if (active.id === 'set-password-modal') closeSetPasswordModal();
+                return;
+            }
+            if (e.key === 'Tab' && active) {
+                const focusable = getFocusableElements(active);
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
                 }
             }
         });
@@ -1070,11 +1161,11 @@
     </script>
 
     <!-- Login Gate Overlay -->
-    <div id="login-screen" class="fixed inset-0 bg-[#0a0a0a] z-[100] flex items-center justify-center p-6" style="display: none;">
+    <div id="login-screen" class="fixed inset-0 bg-[#0a0a0a] z-[100] flex items-center justify-center p-6" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="login-heading">
         <div class="w-full max-w-md">
             <!-- Logo + Branding -->
             <div class="flex flex-col items-center mb-8">
-                <img src="images/logo.png" alt="Helaphant Logo" class="h-14 w-auto object-contain mb-4 transition-transform duration-300 hover:scale-110">
+                <img src="images/logo.png" alt="" class="h-14 w-auto object-contain mb-4 transition-transform duration-300 hover:scale-110">
                 <div class="text-center">
                     <div class="font-semibold text-2xl tracking-[-0.5px]">WAR HELAPHANT</div>
                     <div class="text-[#14b8a6] text-sm tracking-[3px] mt-0.5">ADMIN ACCESS</div>
@@ -1083,35 +1174,36 @@
 
             <div class="surface border border-white/10 rounded-3xl p-8">
                 <div class="text-center mb-6">
-                    <div class="text-lg font-medium">Sign in</div>
-                    <div class="text-xs text-[#f5f0e6]/50 mt-1">Use the private Supabase admin account</div>
+                    <h1 id="login-heading" class="text-lg font-medium">Sign in</h1>
+                    <div class="text-xs text-[#f5f0e6]/70 mt-1">Use the private Supabase admin account</div>
                 </div>
 
                 <div class="space-y-4">
                     <div>
-                        <label class="text-xs tracking-widest text-[#f5f0e6]/60 block mb-2">EMAIL</label>
+                        <label for="login-email" class="text-xs tracking-widest text-[#f5f0e6]/70 block mb-2">EMAIL</label>
                         <input id="login-email" type="email"
                                class="admin-input w-full rounded-2xl px-4 py-3.5 text-sm"
                                placeholder="you@example.com"
                                autocomplete="email">
                     </div>
                     <div>
-                        <label class="text-xs tracking-widest text-[#f5f0e6]/60 block mb-2">PASSWORD</label>
+                        <label for="login-password" class="text-xs tracking-widest text-[#f5f0e6]/70 block mb-2">PASSWORD</label>
                         <div class="relative">
                             <input id="login-password" type="password" 
                                    class="admin-input w-full rounded-2xl px-4 py-3.5 text-sm pr-12"
                                    placeholder="••••••••" 
                                    onkeyup="if (event.key === 'Enter') attemptLogin()">
-                            <button onclick="togglePasswordVisibility()" 
-                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-[#f5f0e6]/50 hover:text-[#f5f0e6]">
-                                <i id="password-icon" class="fa-solid fa-eye"></i>
+                            <button type="button" onclick="togglePasswordVisibility()" 
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-[#f5f0e6]/70 hover:text-[#f5f0e6]"
+                                    aria-label="Show password">
+                                <i id="password-icon" class="fa-solid fa-eye" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
 
-                    <div id="login-error" class="hidden text-center text-sm text-red-400"></div>
+                    <div id="login-error" class="hidden text-center text-sm text-red-400" role="alert"></div>
 
-                    <button id="login-submit" onclick="attemptLogin()"
+                    <button type="button" id="login-submit" onclick="attemptLogin()"
                             class="w-full py-4 bg-[#0f766e] hover:bg-[#115e59] rounded-2xl font-semibold text-sm tracking-wide transition-colors">
                         SIGN IN
                     </button>
@@ -1124,12 +1216,13 @@
 
     <!-- Set New Password Modal -->
     <div id="set-password-modal" onclick="if (event.target.id === 'set-password-modal') closeSetPasswordModal()" 
-         class="hidden fixed inset-0 bg-black/90 z-[110] flex items-center justify-center p-6">
+         class="hidden fixed inset-0 bg-black/90 z-[110] flex items-center justify-center p-6"
+         role="dialog" aria-modal="true" aria-labelledby="set-password-heading">
         <div onclick="event.stopImmediatePropagation()" 
              class="surface border border-white/10 w-full max-w-md rounded-3xl p-8">
             <div class="flex justify-between items-center mb-6">
-                <div class="font-semibold text-xl">Set New Password</div>
-                <button onclick="closeSetPasswordModal()" class="text-2xl text-[#f5f0e6]/50">×</button>
+                <h2 id="set-password-heading" class="font-semibold text-xl">Set New Password</h2>
+                <button type="button" onclick="closeSetPasswordModal()" class="text-2xl text-[#f5f0e6]/80" aria-label="Close password dialog">×</button>
             </div>
 
             <div class="text-[11px] text-[#f5f0e6]/60 mb-4" id="set-pass-note" style="display:none;">
@@ -1138,30 +1231,31 @@
 
             <div class="space-y-5">
                 <div>
-                    <label class="text-xs tracking-widest text-[#f5f0e6]/60 block mb-2">CURRENT PASSWORD</label>
+                    <label for="current-password" class="text-xs tracking-widest text-[#f5f0e6]/70 block mb-2">CURRENT PASSWORD</label>
                     <input id="current-password" type="password" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                 </div>
                 <div>
-                    <label class="text-xs tracking-widest text-[#f5f0e6]/60 block mb-2">NEW PASSWORD</label>
+                    <label for="new-password" class="text-xs tracking-widest text-[#f5f0e6]/70 block mb-2">NEW PASSWORD</label>
                     <input id="new-password" type="password" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                 </div>
                 <div>
-                    <label class="text-xs tracking-widest text-[#f5f0e6]/60 block mb-2">CONFIRM NEW PASSWORD</label>
+                    <label for="confirm-password" class="text-xs tracking-widest text-[#f5f0e6]/70 block mb-2">CONFIRM NEW PASSWORD</label>
                     <input id="confirm-password" type="password" class="admin-input w-full rounded-2xl px-4 py-3 text-sm">
                 </div>
             </div>
 
             <div class="flex gap-3 mt-8">
-                <button onclick="closeSetPasswordModal()" 
+                <button type="button" onclick="closeSetPasswordModal()" 
                         class="flex-1 py-3 rounded-2xl border border-white/15 text-sm">Cancel</button>
-                <button onclick="confirmNewPassword()" 
+                <button type="button" onclick="confirmNewPassword()" 
                         class="flex-1 py-3 bg-[#0f766e] hover:bg-[#115e59] rounded-2xl text-sm font-semibold">Save New Password</button>
             </div>
 
-            <div class="text-[10px] text-center text-[#f5f0e6]/40 mt-6">
+            <div class="text-[10px] text-center text-[#f5f0e6]/70 mt-6">
                 Password is stored only in this browser.
             </div>
         </div>
     </div>
+    </main>
 </body>
 </html>
